@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import { AlertIcon, UsersIcon } from '../components/Icons';
 
 export default function Register() {
     const { register } = useAuth();
@@ -27,51 +28,66 @@ export default function Register() {
     }
 
     return (
-        <main className="container">
-            <h1>Create account</h1>
-
-            <form className="form" onSubmit={handleSubmit}>
-                <label>
-                    Name
-                    <input
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Email
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Password (at least 8 characters)
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                </label>
-
-                {error && (
-                    <p role="alert" className="error">
-                        {error}
+        <main className="auth-layout">
+            <div className="auth-card">
+                <header className="page-head">
+                    <span className="auth-icon" aria-hidden="true">
+                        <UsersIcon className="icon" />
+                    </span>
+                    <h1>Create your account</h1>
+                    <p className="muted">
+                        Join CampusConnect to RSVP for events in seconds.
                     </p>
-                )}
+                </header>
 
-                <button type="submit" disabled={saving}>
-                    {saving ? 'Creating...' : 'Register'}
-                </button>
+                <form className="form" onSubmit={handleSubmit}>
+                    <label>
+                        Full name
+                        <input
+                            autoComplete="name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                        />
+                    </label>
 
-                <p>
-                    Already have an account?{' '}
-                    <Link to="/login">Login</Link>
-                </p>
-            </form>
+                    <label>
+                        Email
+                        <input
+                            type="email"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                    </label>
+
+                    <label>
+                        Password
+                        <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <span className="form-hint">At least 8 characters.</span>
+                    </label>
+
+                    {error && (
+                        <p role="alert" className="notice notice-inline">
+                            <AlertIcon className="icon icon-sm" />
+                            {error}
+                        </p>
+                    )}
+
+                    <button type="submit" disabled={saving} className="button-block">
+                        {saving ? 'Creating...' : 'Register'}
+                    </button>
+
+                    <p className="form-footer">
+                        Already have an account?{' '}
+                        <Link to="/login">Login</Link>
+                    </p>
+                </form>
+            </div>
         </main>
     );
 }

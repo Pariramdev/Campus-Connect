@@ -8,6 +8,13 @@ import {
 import { useAuth } from '../AuthContext';
 import EventCard from '../components/EventCard';
 import StatCard from '../components/StatCard';
+import {
+    AlertIcon,
+    CheckIcon,
+    SearchIcon,
+    TicketIcon,
+    UsersIcon
+} from '../components/Icons';
 
 const categories = ['All', 'Tech', 'Cultural', 'Sports'];
 
@@ -69,7 +76,11 @@ export default function Home() {
     if (loading) {
         return (
             <main className="container">
-                <p>Loading events...</p>
+                <section className="state-panel">
+                    <span className="spinner" />
+                    <h2>Loading events</h2>
+                    <p className="muted">Getting the latest campus schedule.</p>
+                </section>
             </main>
         );
     }
@@ -77,51 +88,68 @@ export default function Home() {
     if (error) {
         return (
             <main className="container">
-                <p role="alert" className="error">
-                    Could not load events: {error}
-                </p>
+                <section className="state-panel error" role="alert">
+                    <AlertIcon className="icon" />
+                    <h2>Could not load events</h2>
+                    <p className="muted">{error}</p>
+                    <button className="button-sm" onClick={loadData}>
+                        Try again
+                    </button>
+                </section>
             </main>
         );
     }
 
     return (
         <main className="container">
-            <h1>CampusConnect</h1>
+            <header className="page-head">
+                <span className="eyebrow">
+                    <UsersIcon className="icon icon-sm" />
+                    Campus hub
+                </span>
+                <h1>Explore campus events</h1>
+                <p className="muted">
+                    Discover what is happening on campus and save your seat in a few clicks.
+                </p>
+            </header>
 
-            <p className="muted">
-                Discover and RSVP to campus events
-            </p>
-
-            <section className="stats">
+            <section className="stats" aria-label="Event summary">
                 <StatCard
                     label="Total events"
                     value={events.length}
+                    icon={<TicketIcon />}
                 />
 
                 <StatCard
                     label="Showing"
                     value={filtered.length}
+                    icon={<SearchIcon />}
                 />
 
                 <StatCard
                     label="My RSVPs"
                     value={myIds.length}
+                    icon={<CheckIcon />}
                 />
             </section>
 
-            <section className="controls">
-                <input
-                    type="text"
-                    placeholder="Search events..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    aria-label="Search events"
-                />
+            <section className="controls" aria-label="Filter events">
+                <div className="search-field">
+                    <SearchIcon className="icon" />
+                    <input
+                        type="text"
+                        placeholder="Search events..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        aria-label="Search events"
+                    />
+                </div>
 
-                <div>
+                <div className="chips">
                     {categories.map((c) => (
                         <button
                             key={c}
+                            type="button"
                             className={
                                 c === category
                                     ? 'chip active'
@@ -135,8 +163,30 @@ export default function Home() {
                 </div>
             </section>
 
+            <div className="section-title">
+                <h2>Upcoming events</h2>
+                <span className="muted">
+                    {filtered.length} {filtered.length === 1 ? 'event' : 'events'}
+                </span>
+            </div>
+
             {filtered.length === 0 ? (
-                <p>No events found.</p>
+                <section className="state-panel">
+                    <SearchIcon className="icon" />
+                    <h2>No events found</h2>
+                    <p className="muted">
+                        Try a different search or category to see more events.
+                    </p>
+                    <button
+                        className="button-sm"
+                        onClick={() => {
+                            setSearch('');
+                            setCategory('All');
+                        }}
+                    >
+                        Clear filters
+                    </button>
+                </section>
             ) : (
                 <section className="grid">
                     {filtered.map((e) => (
